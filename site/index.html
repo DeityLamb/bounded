@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounded: Unbounded without flex</title>
+<meta name="description" content="Bounded is Unbounded with small capitals instead of lowercase and straighter backs on B, E and Б. Latin and Cyrillic, eight weights, free under the SIL Open Font License.">
+<meta name="theme-color" content="#141414">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://bounded.deitylamb.dev/">
+<meta property="og:title" content="Bounded: Unbounded without flex">
+<meta property="og:description" content="Unbounded with small capitals and straighter backs. Latin and Cyrillic, eight weights, free.">
+<meta property="og:image" content="https://bounded.deitylamb.dev/og.png">
+<meta property="og:url" content="https://bounded.deitylamb.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/webfonts/Bounded-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bounded.css">
+<style>
+  @font-face {
+    font-family: "Unbounded";
+    src: url("assets/unbounded.woff2") format("woff2");
+    font-weight: 200 900;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: dark;
+    --bg: #141414;
+    --raised: #1E1E1E;   /* panels, hover */
+    --ink: #9C99FF;      /* the typeface itself: ultramarine lifted for the dark */
+    --text: #EDEDED;     /* interface text */
+    --muted: #A0A0A0;    /* secondary text */
+    --rule: #2E2E2E;
+    --ghost: #4A4A4A;    /* the original, shown behind */
+    --wght: 900;
+    --gutter: clamp(16px, 4vw, 48px);
+    --measure: 60ch;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 72px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px/1.65 "Bounded", system-ui, sans-serif;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--ink); color: var(--bg); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .face { font-family: "Bounded", system-ui, sans-serif; font-weight: var(--wght); }
+
+  /* top bar */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 14px var(--gutter);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar .name { font-family: "Bounded"; font-weight: 900; font-size: 20px; color: var(--ink); text-decoration: none; }
+  .bar nav { display: flex; gap: 20px; font-size: 13px; }
+  .bar nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .bar nav a:hover { color: var(--text); }
+  .weights { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .bar .name { flex: none; }
+  .weights button {
+    font-family: "Bounded"; font-size: 13px; color: var(--muted);
+    background: none; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; white-space: nowrap;
+  }
+  .weights button:hover { color: var(--text); }
+  .weights button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+  main { padding: 0 var(--gutter) 96px; }
+
+  /* hero: type that always fills its box */
+  .hero { padding: clamp(24px, 5vw, 56px) 0 0; }
+  .frame {
+    border: 2px solid var(--ink);
+    padding: clamp(12px, 2.5vw, 28px) clamp(14px, 3vw, 36px);
+    overflow: hidden;
+    cursor: text;
+  }
+  .fit {
+    display: inline-block; white-space: nowrap; color: var(--ink);
+    line-height: 1.02; outline: none;
+    min-height: 1em;
+  }
+  .hero-text {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 48px;
+    margin-top: 20px;
+  }
+  .hero-text p { margin: 0; max-width: var(--measure); font-size: 17px; line-height: 1.55; }
+  .hero-text .hint { color: var(--muted); font-size: 13px; align-self: end; }
+
+  /* sections */
+  section { margin-top: clamp(72px, 10vw, 128px); }
+  section > header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 32px; max-width: var(--measure); }
+  h2 { margin: 0; font-family: "Bounded"; font-weight: 900; font-size: clamp(32px, 5vw, 56px); line-height: 1; color: var(--text); }
+  section > header p { margin: 0; color: var(--muted); }
+
+  /* what changed: the original in grey behind the new letters */
+  .legend { display: flex; gap: 24px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px;
+  }
+  .legend .old::before { background: var(--ghost); }
+  .legend .new::before { background: var(--ink); }
+
+  .change {
+    display: grid; grid-template-columns: minmax(200px, 22rem) 1fr; gap: 16px 48px;
+    padding: 32px 0; border-top: 1px solid var(--rule);
+  }
+  .change:last-child { border-bottom: 1px solid var(--rule); }
+  .change h3 { margin: 0 0 8px; font-family: "Bounded"; font-weight: 800; font-size: 22px; line-height: 1.15; }
+  .change p { margin: 0; color: var(--muted); font-size: 13px; }
+  .pairs { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: end; }
+  .pair { display: grid; font-size: clamp(72px, 10vw, 132px); line-height: 1; }
+  .pair > * { grid-area: 1 / 1; }
+  .pair .was { font-family: "Unbounded"; font-weight: var(--wght); color: var(--ghost); }
+  .pair .now { font-family: "Bounded"; font-weight: var(--wght); color: var(--ink); }
+  .compare { margin-top: 20px; display: grid; gap: 6px; font-size: 22px; line-height: 1.3; }
+  .compare .was { font-family: "Unbounded"; font-weight: var(--wght); color: var(--muted); }
+  .compare .now { font-family: "Bounded"; font-weight: var(--wght); color: var(--ink); }
+
+  /* every letter */
+  .letters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); gap: 40px; align-items: start; }
+  .set + .set { margin-top: 40px; }
+  .set h3 { margin: 0 0 12px; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    border-top: 1px solid var(--rule); border-left: 1px solid var(--rule);
+  }
+  .grid button {
+    aspect-ratio: 1; display: grid; place-items: center;
+    font-family: "Bounded"; font-weight: var(--wght); font-size: 30px; color: var(--text);
+    background: none; border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    cursor: pointer; padding: 0;
+  }
+  .grid button:hover { color: var(--ink); background: var(--raised); }
+  .grid button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+  .inspector { position: sticky; top: 84px; border: 1px solid var(--rule); background: var(--raised); }
+  .inspector svg { display: block; width: 100%; height: auto; }
+  .inspector .glyph { font-family: "Bounded"; font-weight: var(--wght); fill: var(--ink); }
+  .inspector .line { stroke: var(--rule); stroke-width: 4; }
+  .inspector .line.cap { stroke: var(--ghost); stroke-dasharray: 16 12; }
+  .inspector .tick { font: 400 34px "Bounded"; fill: var(--muted); }
+  .inspector .about { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 18px; border-top: 1px solid var(--rule); }
+  .inspector .small { font-family: "Bounded"; font-weight: var(--wght); font-size: 16px; color: var(--text); }
+  .inspector .about div { font-size: 13px; color: var(--muted); text-align: right; }
+
+  /* weights */
+  .waterfall { border-top: 1px solid var(--rule); }
+  .waterfall .row {
+    display: grid; grid-template-columns: 9rem 1fr; gap: 24px; align-items: baseline;
+    padding: 14px 0; border-bottom: 1px solid var(--rule);
+  }
+  .waterfall .label { font-size: 13px; color: var(--muted); }
+  .waterfall .label b { display: block; font-weight: 400; color: var(--text); }
+  .waterfall .text { font-family: "Bounded"; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.1; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+
+  /* in text */
+  .sizes { display: grid; gap: 40px; }
+  .size { display: grid; grid-template-columns: 9rem 1fr; gap: 24px; align-items: baseline; }
+  .size .label { font-size: 13px; color: var(--muted); }
+  .size .text { font-family: "Bounded"; font-weight: var(--wght); margin: 0; }
+  .s72 { font-size: clamp(40px, 6.5vw, 72px); line-height: 1.05; }
+  .s32 { font-size: clamp(24px, 3vw, 32px); line-height: 1.2; max-width: 32ch; }
+  .s18 { font-size: 18px; line-height: 1.5; max-width: 52ch; }
+  .s13 { font-size: 13px; line-height: 1.6; max-width: 70ch; }
+
+  .get { display: flex; flex-wrap: wrap; gap: 12px; }
+  .get a {
+    font-family: "Bounded"; font-weight: 800; font-size: 16px; text-decoration: none;
+    color: var(--ink); border: 2px solid var(--ink); padding: 14px 20px;
+  }
+  .get a:hover { background: var(--raised); }
+  .get a.primary { background: var(--ink); color: var(--bg); }
+  .get a.primary:hover { background: var(--text); border-color: var(--text); }
+  .use { margin-top: 40px; max-width: var(--measure); }
+  .use p { margin: 0 0 12px; color: var(--muted); }
+  pre {
+    margin: 0; padding: 18px 20px; overflow-x: auto; background: var(--raised); border: 1px solid var(--rule);
+    font: 13px/1.6 ui-monospace, "SFMono-Regular", Menlo, monospace; color: var(--text);
+  }
+  footer { margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; max-width: var(--measure); }
+
+  /* the weight picker needs the room more than the section links */
+  .weights .short { display: none; }
+  @media (max-width: 1700px) {
+    .bar nav { display: none; }
+  }
+  @media (max-width: 1000px) {
+    .weights .full { display: none; }
+    .weights .short { display: inline; }
+  }
+  @media (max-width: 600px) {
+    .bar { flex-wrap: wrap; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+    .weights { width: 100%; justify-content: space-between; gap: 0; }
+    .weights button { padding: 6px 5px; font-size: 12px; }
+  }
+  @media (max-width: 380px) {
+    .weights button { padding: 6px 3px; font-size: 11px; }
+  }
+  @media (max-width: 900px) {
+    .change { grid-template-columns: 1fr; }
+    .letters { grid-template-columns: 1fr; }
+    .inspector { position: sticky; top: auto; bottom: 0; order: 2; display: grid; grid-template-columns: 120px 1fr; }
+    .inspector svg { height: 120px; width: 120px; }
+    .inspector .about { border-top: 0; border-left: 1px solid var(--rule); }
+    .waterfall .row, .size { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="name" href="#top">Bounded</a>
+  <nav aria-label="Sections">
+    <a href="#changes">What changed</a>
+    <a href="#letters">Letters</a>
+    <a href="#weights">Weights</a>
+    <a href="#text">In text</a>
+    <a href="#download">Download</a>
+  </nav>
+  <div class="weights" id="weights" role="group" aria-label="Weight"></div>
+</div>
+
+<main id="top">
+  <div class="hero">
+    <div class="frame" id="frame">
+      <span class="fit face" id="fit" contenteditable="true" spellcheck="false" role="textbox"
+            aria-label="Try the typeface: type here">Unbounded without flex</span>
+    </div>
+    <div class="hero-text">
+      <p>Unbounded, with small capitals instead of lowercase and straighter backs on B, E and Б. Latin and Cyrillic, eight weights from ExtraLight to Black.</p>
+      <span class="hint">Type in the box: the text always fills it.</span>
+    </div>
+  </div>
+
+  <section id="changes">
+    <header>
+      <h2>What changed</h2>
+      <p>Each change drawn over the original, at the weight chosen above.</p>
+      <div class="legend"><span class="old">Unbounded</span><span class="new">Bounded</span></div>
+    </header>
+    <div id="change-list"></div>
+  </section>
+
+  <section id="letters">
+    <header>
+      <h2>Letters</h2>
+      <p>Every capital and small capital. Choose one to see it large.</p>
+    </header>
+    <div class="letters">
+      <div>
+        <div class="set"><h3>Latin</h3><div class="grid" id="set-latin"></div></div>
+        <div class="set"><h3>Ukrainian</h3><div class="grid" id="set-ukr"></div></div>
+        <div class="set"><h3>Figures and signs</h3><div class="grid" id="set-fig"></div></div>
+      </div>
+      <aside class="inspector" aria-live="polite">
+        <svg viewBox="0 -1000 1200 1300" role="img" aria-labelledby="ins-name">
+          <line class="line" x1="0" x2="1200" y1="0" y2="0"></line>
+          <line class="line cap" x1="0" x2="1200" y1="-750" y2="-750"></line>
+          <line class="line cap" x1="0" x2="1200" y1="-675" y2="-675"></line>
+          <text class="tick" x="1180" y="-760" text-anchor="end">capital</text>
+          <text class="tick" x="1180" y="-610" text-anchor="end">small</text>
+          <text class="glyph" id="ins-glyph" x="600" y="0" font-size="1000" text-anchor="middle">A</text>
+        </svg>
+        <div class="about">
+          <span class="small" id="ins-small">A</span>
+          <div><span id="ins-name">Capital</span><br><span id="ins-code">U+0041</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="weights">
+    <header>
+      <h2>Weights</h2>
+      <p>One variable font, Bounded[wght].ttf, or each weight as its own file.</p>
+    </header>
+    <div class="waterfall" id="waterfall"></div>
+  </section>
+
+  <section id="text">
+    <header>
+      <h2>In text</h2>
+      <p>Ukrainian and English at four sizes.</p>
+    </header>
+    <div class="sizes">
+      <div class="size"><span class="label">72 px</span>
+        <p class="text s72">Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!</p></div>
+      <div class="size"><span class="label">32 px</span>
+        <p class="text s32">Жебракують філософи при ґанку церкви в Гадячі, ще й шатро їхнє п’яне знаємо.</p></div>
+      <div class="size"><span class="label">18 px</span>
+        <p class="text s18">The quick brown fox jumps over the lazy dog. Sphinx of black quartz, judge my vow. Щастям б’єш жук їх глицю в фон й ґедзь пріч.</p></div>
+      <div class="size"><span class="label">13 px</span>
+        <p class="text s13">Small capitals keep a line even: no ascenders or descenders break it, so headings, labels and short lines read as one calm band. 0123456789 &amp; ? ! № ₴ % «»</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <header>
+      <h2>Download</h2>
+      <p>Free for any use under the SIL Open Font License 1.1.</p>
+    </header>
+    <div class="get">
+      <a class="primary" href="bounded.zip" download>Download all fonts (zip)</a>
+      <a href="fonts/variable/Bounded%5Bwght%5D.ttf" download>Variable font (ttf)</a>
+      <a href="https://github.com/DeityLamb/bounded">Source on GitHub</a>
+    </div>
+    <div class="use">
+      <p>To use it on a website, link the stylesheet and set the family:</p>
+      <pre><code>&lt;link rel="stylesheet" href="https://bounded.deitylamb.dev/bounded.css"&gt;
+
+h1 { font-family: "Bounded", sans-serif; font-weight: 900; }</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    Bounded is a modified version of Unbounded by the Unbounded Project Authors, licensed under the SIL Open Font License 1.1.
+  </footer>
+</main>
+
+<script>
+  const root = document.documentElement;
+  const WEIGHTS = { ExtraLight: 200, Light: 300, Regular: 400, Medium: 500, SemiBold: 600, Bold: 700, ExtraBold: 800, Black: 900 };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* the text in the box always fills its width */
+  const frame = document.getElementById("frame");
+  const fit = document.getElementById("fit");
+  function fitText() {
+    fit.style.fontSize = "100px";
+    const room = frame.clientWidth - parseFloat(getComputedStyle(frame).paddingLeft) * 2;
+    const w = fit.getBoundingClientRect().width || 1;
+    fit.style.fontSize = Math.min(100 * room / w, 600) + "px";
+  }
+  fit.addEventListener("input", fitText);
+  fit.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+  frame.addEventListener("click", () => fit.focus());
+  new ResizeObserver(fitText).observe(frame);
+
+  /* weight picker */
+  const bar = document.getElementById("weights");
+  function setWeight(w) {
+    root.style.setProperty("--wght", w);
+    bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.w === w));
+    fitText();
+  }
+  for (const [name, w] of Object.entries(WEIGHTS)) {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="full">${name}</span><span class="short">${w}</span>`;
+    b.dataset.w = w; b.style.fontWeight = w;
+    b.setAttribute("aria-label", `${name}, ${w}`);
+    b.addEventListener("click", () => setWeight(w));
+    bar.append(b);
+  }
+
+  setWeight(900);
+
+  /* what changed */
+  const CHANGES = [
+    { title: "Small capitals",
+      note: "Each small letter is its capital at 90% of the height. The width shrinks a little less, so the strokes stay heavy; openings and accents keep their proportions.",
+      pairs: ["a", "g", "q", "є", "з", "ї", "й"], words: "Hamburgefonstiv, Жебракують" },
+    { title: "B with a straight back",
+      note: "No wedge cut into the left side, and both openings end square. В, Β and Ḃ follow it.",
+      pairs: ["B", "b", "В", "в"], words: "Bubble, Вовк" },
+    { title: "E with a straight back",
+      note: "No wedge in the left side and no slanted cut in the stroke. Е, Ё, É, Ę and Ε follow it.",
+      pairs: ["E", "e", "Е", "Ё"], words: "Een, Ехо" },
+    { title: "Б with a straight back",
+      note: "Only the back changes: a straight left edge and a square end to the opening.",
+      pairs: ["Б", "б"], words: "Бабуся, Бублик" },
+    { title: "Л, less curvy",
+      note: "The left leg stands upright and turns into a shorter hook through one tight corner, instead of one long curve.",
+      pairs: ["Л", "л"], words: "Ляля, Сіль, Поле" },
+  ];
+  const list = document.getElementById("change-list");
+  for (const c of CHANGES) {
+    const el = document.createElement("article");
+    el.className = "change";
+    el.innerHTML = `<div><h3>${c.title}</h3><p>${c.note}</p></div>
+      <div>
+        <div class="pairs">${c.pairs.map(g => `<span class="pair" role="img" aria-label="${g}"><span class="was" aria-hidden="true">${g}</span><span class="now" aria-hidden="true">${g}</span></span>`).join("")}</div>
+        <div class="compare"><span class="was">${c.words}</span><span class="now">${c.words}</span></div>
+      </div>`;
+    list.append(el);
+  }
+
+  /* letters */
+  const latin = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const ukr = "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ".split("");
+  const figs = [..."0123456789", "&", "@", "?", "!", "№", "₴", "%", "«", "»", "’", "(", ")"];
+  const both = s => s.flatMap(c => [c, c.toLowerCase()]);
+  const code = c => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+  const kind = c => c !== c.toLowerCase() ? "Capital" : c !== c.toUpperCase() ? "Small capital" : "Figure or sign";
+
+  const insGlyph = document.getElementById("ins-glyph");
+  let current;
+  function inspect(btn) {
+    const c = btn.dataset.c;
+    if (current) current.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-pressed", "true"); current = btn;
+    insGlyph.textContent = c;
+    document.getElementById("ins-small").textContent = c.repeat(3);
+    document.getElementById("ins-name").textContent = kind(c);
+    document.getElementById("ins-code").textContent = code(c);
+  }
+  function fill(id, chars) {
+    const grid = document.getElementById(id);
+    for (const c of chars) {
+      const b = document.createElement("button");
+      b.textContent = c; b.dataset.c = c;
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", `${kind(c)} ${c}, ${code(c)}`);
+      b.addEventListener("click", () => inspect(b));
+      grid.append(b);
+    }
+  }
+  fill("set-latin", both(latin));
+  fill("set-ukr", both(ukr));
+  fill("set-fig", figs);
+  inspect(document.querySelector("#set-latin button"));
+
+  /* weights */
+  const wf = document.getElementById("waterfall");
+  for (const [name, w] of Object.entries(WEIGHTS)) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span class="label"><b>${name}</b>${w}</span>
+      <span class="text" style="font-weight:${w}">Жебракують філософи при ґанку</span>`;
+    wf.append(row);
+  }
+
+  /* one moment on load: the text is fitted at Black, then grows into its box
+     as the weight sweeps up from the lightest */
+  document.fonts.ready.then(() => {
+    fitText();
+    if (!reduced) {
+      fit.animate([{ fontWeight: 200 }, { fontWeight: 900 }], { duration: 1400, easing: "cubic-bezier(.2,.7,.2,1)" });
+    }
+  });
+</script>
+</body>
+</html>
